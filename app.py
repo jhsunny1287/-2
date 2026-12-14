@@ -20,6 +20,7 @@ st.markdown(
             border-radius: 14px;
             color: #FFFFFF;
             margin-bottom: 1.2rem;
+            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.16);
         }
         .main-banner h1 {
             margin: 0;
@@ -39,9 +40,11 @@ st.markdown(
             border-radius: 12px;
             padding: 1.1rem 1.25rem;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            height: 100%;
         }
         .rank-card.gold {
             border-top-color: #F59E0B;
+            background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 35%);
         }
         .rank-badge {
             display: inline-block;
@@ -49,9 +52,13 @@ st.markdown(
             color: #1D4ED8;
             font-weight: 700;
             font-size: 0.78rem;
-            padding: 2px 10px;
+            padding: 3px 10px;
             border-radius: 999px;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
+        }
+        .rank-card.gold .rank-badge {
+            background: #FEF3C7;
+            color: #B45309;
         }
         .rank-title {
             font-size: 1.35rem;
@@ -88,13 +95,11 @@ st.markdown(
 
 @st.cache_data
 def load_mapo_dataset() -> pd.DataFrame:
-    """마포구 원천 데이터를 집계하여 반환합니다."""
     processor = MapoDataProcessor(".")
     return processor.load_and_aggregate()
 
 
 def get_best_infrastructure_tag(row: pd.Series) -> str:
-    """행정동 행에서 가장 높은 세부 인프라 점수의 강점 태그를 반환합니다."""
     scores = {
         "쇼핑 우수": row["쇼핑점수"],
         "교육 우수": row["교육점수"],
@@ -171,7 +176,7 @@ for idx, (_, row) in enumerate(top3.iterrows()):
                 <div class="rank-title">{row['동']}</div>
                 <div class="rank-score">가성비 {row['가성비지수']}점</div>
                 <div class="rank-sub">
-                    인프라 종합 {row['인프라종합점수']}점 · 기준 월 주거비 <b>{int(row['기준월주거비(만원)'])}만 원</b>
+                    인프라 종합 <b>{row['인프라종합점수']}점</b> · 기준 월 주거비 <b>{int(row['기준월주거비(만원)'])}만 원</b>
                 </div>
             </div>
             """,
@@ -220,7 +225,7 @@ with tab1:
             margin=dict(l=10, r=10, t=20, b=20),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         )
-        st.plotly_chart(fig_bar, use_container_width=True)
+        st.plotly_chart(fig_bar, width="stretch")
 
     with c2:
         st.markdown("#### 마포구 동별 가성비 분포 지도")
@@ -247,7 +252,7 @@ with tab1:
             mapbox_style="carto-positron",
             margin=dict(l=0, r=0, t=10, b=0),
         )
-        st.plotly_chart(fig_map, use_container_width=True)
+        st.plotly_chart(fig_map, width="stretch")
 
 with tab2:
     st.markdown("#### 상위 5개 동 4대 인프라 균형도 (레이더 차트)")
@@ -269,7 +274,7 @@ with tab2:
         height=450,
         margin=dict(l=40, r=40, t=30, b=30),
     )
-    st.plotly_chart(fig_radar, use_container_width=True)
+    st.plotly_chart(fig_radar, width="stretch")
 
 with tab3:
     st.markdown("#### 전체 행정동 세부 지표 및 시설 수")
@@ -280,6 +285,11 @@ with tab3:
         "예산충족",
         "인프라종합점수",
         "가성비지수",
+        "인구수",
+        "아파트매매중위(만원)",
+        "아파트전월세기준(만원)",
+        "연립다세대매매중위(만원)",
+        "연립다세대전월세기준(만원)",
         "대규모점포",
         "학원교습소",
         "학교",
@@ -287,4 +297,4 @@ with tab3:
         "사회복지시설",
     ]
     available_cols = [col for col in show_cols if col in view_df.columns]
-    st.dataframe(view_df[available_cols], use_container_width=True, hide_index=True)
+    st.dataframe(view_df[available_cols], width="stretch", hide_index=True)
